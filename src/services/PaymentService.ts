@@ -1,4 +1,4 @@
-const API_URL = 'https://payrosterbackend.vercel.app/api/payments';
+const API_URL = 'https://payroster.vercel.app/api/payments';
 
 export const PaymentService = {
     async createPayment(paymentData: { worker_id: string; amount: number; type: string; note?: string; payment_date?: string }) {

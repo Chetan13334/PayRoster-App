@@ -1,4 +1,4 @@
-const API_URL = 'https://payrosterbackend.vercel.app/api/auth';
+const API_URL = 'https://payroster.vercel.app/api/auth';
 
 export const AuthService = {
     async login(email: string, password: string) {

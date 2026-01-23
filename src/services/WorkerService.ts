@@ -1,4 +1,4 @@
-const API_URL = 'https://payrosterbackend.vercel.app/api/workers';
+const API_URL = 'https://payroster.vercel.app/api/workers';
 
 export const WorkerService = {
     async getWorkers() {
