@@ -1,0 +1,60 @@
+.workers-content {
+    --background: var(--ion-background-color);
+}
+
+.workers-list {
+    background: transparent;
+    padding: 16px;
+}
+
+.worker-card {
+    --background: var(--ion-card-background);
+    --border-radius: 20px;
+    margin-bottom: 16px;
+    --padding-start: 12px;
+    --inner-padding-end: 16px;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease;
+}
+
+.worker-card:active {
+    transform: scale(0.98);
+}
+
+.worker-avatar {
+    width: 48px;
+    height: 48px;
+    background: var(--ion-color-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 20px;
+    border-radius: 14px;
+}
+
+.worker-card IonLabel h2 {
+    font-weight: 700 !important;
+    font-size: 17px !important;
+    color: var(--ion-text-color);
+}
+
+.worker-card IonLabel p {
+    font-size: 14px;
+    color: var(--ion-color-step-600);
+}
+
+.wage-text {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ion-color-success);
+}
+
+.add-worker-btn {
+    --background: var(--ion-color-primary);
+    --box-shadow: 0 8px 16px rgba(0, 122, 255, 0.4);
+    width: 60px;
+    height: 60px;
+}

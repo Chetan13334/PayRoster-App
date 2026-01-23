@@ -13,14 +13,83 @@ import {
     IonList,
     IonText,
     IonCard,
-    IonCardContent
+    IonCardContent,
+    IonSelect,
+    IonSelectOption,
+    useIonViewWillEnter,
+    IonToast
 } from '@ionic/react';
 import { useState } from 'react';
+import { WorkerService } from '../services/WorkerService';
+import { PaymentService } from '../services/PaymentService';
 import '../theme/Payments.css';
 
 const Payments: React.FC = () => {
+    const [workers, setWorkers] = useState<any[]>([]);
+    const [selectedWorker, setSelectedWorker] = useState<string>('');
     const [type, setType] = useState<'salary' | 'extra'>('salary');
     const [amount, setAmount] = useState('');
+    const [note, setNote] = useState('');
+    const [summary, setSummary] = useState<any>({ totalSalary: 0, totalExtra: 0, totalPaid: 0 });
+
+    const [showToast, setShowToast] = useState(false);
+    const [toastMessage, setToastMessage] = useState('');
+
+    const fetchData = async () => {
+        try {
+            const workerData = await WorkerService.getWorkers();
+            setWorkers(workerData);
+        } catch (err: any) {
+            setToastMessage('Error loading workers');
+            setShowToast(true);
+        }
+    };
+
+    useIonViewWillEnter(() => {
+        fetchData();
+    });
+
+    const handleWorkerChange = async (workerId: string) => {
+        setSelectedWorker(workerId);
+        if (workerId) {
+            try {
+                const summaryData = await PaymentService.getPaymentSummary(workerId);
+                setSummary(summaryData);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    };
+
+    const handleAddPayment = async () => {
+        if (!selectedWorker || !amount) {
+            setToastMessage('Please select a worker and enter an amount');
+            setShowToast(true);
+            return;
+        }
+
+        try {
+            await PaymentService.createPayment({
+                worker_id: selectedWorker,
+                amount: Number(amount),
+                type,
+                note,
+                payment_date: new Date().toISOString()
+            });
+
+            setAmount('');
+            setNote('');
+            setToastMessage('Payment added successfully');
+            setShowToast(true);
+
+            // Refresh summary
+            const summaryData = await PaymentService.getPaymentSummary(selectedWorker);
+            setSummary(summaryData);
+        } catch (err: any) {
+            setToastMessage(err.message);
+            setShowToast(true);
+        }
+    };
 
     return (
         <IonPage>
@@ -35,18 +104,31 @@ const Payments: React.FC = () => {
                     <IonCardContent>
                         <div className="summary-row">
                             <div>
-                                <IonText className="summary-label">Total Paid</IonText>
-                                <h2 className="summary-value">₹24,500</h2>
+                                <IonText className="summary-label">Total Salary</IonText>
+                                <h2 className="summary-value">₹{summary.totalSalary}</h2>
                             </div>
                             <div>
-                                <IonText className="summary-label">Balance</IonText>
-                                <h2 className="summary-value balance">₹3,500</h2>
+                                <IonText className="summary-label">Total Extra</IonText>
+                                <h2 className="summary-value balance">₹{summary.totalExtra}</h2>
                             </div>
+                        </div>
+                        <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                            <IonText className="summary-label">Total Paid</IonText>
+                            <h2 className="summary-value" style={{ color: 'var(--ion-color-primary)' }}>₹{summary.totalPaid}</h2>
                         </div>
                     </IonCardContent>
                 </IonCard>
 
                 <IonList lines="none" className="payment-form">
+                    <IonItem lines="none" className="input-card">
+                        <IonLabel position="floating">Select Worker</IonLabel>
+                        <IonSelect value={selectedWorker} onIonChange={(e) => handleWorkerChange(e.detail.value)}>
+                            {workers.map(w => (
+                                <IonSelectOption key={w._id} value={w._id}>{w.name}</IonSelectOption>
+                            ))}
+                        </IonSelect>
+                    </IonItem>
+
                     <IonSegment
                         value={type}
                         onIonChange={(e) => setType(e.detail.value as any)}
@@ -65,19 +147,26 @@ const Payments: React.FC = () => {
                         <IonInput
                             type="number"
                             value={amount}
-                            onIonChange={(e) => setAmount(e.detail.value!)}
+                            onIonInput={(e) => setAmount(e.detail.value!)}
                         />
                     </IonItem>
 
                     <IonItem lines="none" className="input-card">
                         <IonLabel position="floating">Note (optional)</IonLabel>
-                        <IonInput />
+                        <IonInput value={note} onIonInput={(e) => setNote(e.detail.value!)} />
                     </IonItem>
 
-                    <IonButton expand="block" className="pay-btn">
+                    <IonButton expand="block" className="pay-btn" onClick={handleAddPayment}>
                         Add Payment
                     </IonButton>
                 </IonList>
+
+                <IonToast
+                    isOpen={showToast}
+                    onDidDismiss={() => setShowToast(false)}
+                    message={toastMessage}
+                    duration={2000}
+                />
             </IonContent>
         </IonPage>
     );
